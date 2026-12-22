@@ -67,6 +67,17 @@ app.get('/api', (req, res) => {
   });
 });
 
+// Explain the contact endpoint when someone opens its URL in a browser (GET).
+app.get('/api/messages', (req, res) => {
+  res.json({
+    success: true,
+    message: 'The messages endpoint is available. Submit a POST request from the contact form.',
+    method: 'POST',
+    endpoint: '/api/messages',
+    requiredFields: ['name', 'email', 'message']
+  });
+});
+
 // API routes
 app.use('/api', apiRoutes);
 
