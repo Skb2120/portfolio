@@ -66,8 +66,12 @@ export async function sendContactNotification(toEmail, toName, messageData) {
     const info = await transport.sendMail(mailOptions);
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    console.error('Email send error:', error);
-    return { success: false, configured: true, message: 'Email delivery failed. Check SMTP settings.' };
+    console.error('Admin notification email failed:', {
+      code: error.code,
+      responseCode: error.responseCode,
+      command: error.command
+    });
+    return { success: false, configured: true, errorCode: error.code, message: 'Email delivery failed. Check SMTP settings.' };
   }
 }
 
@@ -98,8 +102,12 @@ export async function sendAcknowledgmentEmail(toEmail, toName) {
     const info = await transport.sendMail(mailOptions);
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    console.error('Acknowledgment email error:', error);
-    return { success: false, configured: true, message: 'Acknowledgment email delivery failed. Check SMTP settings.' };
+    console.error('Sender acknowledgment email failed:', {
+      code: error.code,
+      responseCode: error.responseCode,
+      command: error.command
+    });
+    return { success: false, configured: true, errorCode: error.code, message: 'Acknowledgment email delivery failed. Check SMTP settings.' };
   }
 }
 

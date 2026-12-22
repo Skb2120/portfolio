@@ -100,14 +100,48 @@ export async function submitMessage(req, res) {
     if (error) throw error;
 
     // Send email notifications
-    const { sendContactNotification, sendAcknowledgmentEmail } = await import('../services/emailService.js');
+    const { sendContactNotification, sendAcknowledgmentEmail, isEmailConfigured } = await import('../services/emailService.js');
     const { data: settings } = await supabase.from('admin_settings').select('*').maybeSingle();
     const adminEmail = process.env.CONTACT_NOTIFICATION_EMAIL || settings?.email || process.env.SMTP_TO || process.env.SMTP_USER;
+    const messageData = { name, email, phone, service, project_idea, message };
+    const [adminEmailResult, acknowledgmentResult] = await Promise.all([
+      sendContactNotification(adminEmail, name, messageData),
+      sendAcknowledgmentEmail(email, name)
+    ]);
+    const adminEmailSent = Boolean(adminEmailResult.success);
+    const acknowledgmentEmailSent = Boolean(acknowledgmentResult.success);
 
-    const emailResult = await sendContactNotification(adminEmail, name, { name, email, phone, service, project_idea, message });
-    await sendAcknowledgmentEmail(email, name);
+    // Keep provider diagnostics in Render logs without logging message content or addresses.
+    if (!adminEmailSent || !acknowledgmentEmailSent) {
+      console.error('Contact email delivery incomplete:', {
+        configured: isEmailConfigured(),
+        adminEmailSent,
+        acknowledgmentEmailSent,
+        adminReason: adminEmailResult.message,
+        acknowledgmentReason: acknowledgmentResult.message,
+        adminError: adminEmailResult.errorCode,
+        acknowledgmentError: acknowledgmentResult.errorCode
+      });
+    }
 
-    res.status(201).json({ success: true, data, emailSent: Boolean(emailResult.success), message: emailResult.success ? 'Message submitted and email notification delivered.' : 'Message saved, but email notification could not be delivered.' });
+    const deliveryMessage = !isEmailConfigured()
+      ? 'Message saved, but email delivery is not configured. Check the SMTP settings in Render.'
+      : adminEmailSent && acknowledgmentEmailSent
+        ? 'Message saved; notification and confirmation emails were accepted by the mail server.'
+        : adminEmailSent
+          ? 'Message saved and the admin notification was sent, but the sender confirmation could not be delivered.'
+          : acknowledgmentEmailSent
+            ? 'Message saved and the sender confirmation was sent, but the admin notification could not be delivered.'
+            : 'Message saved, but neither email could be delivered. Check SMTP credentials and recipient settings in Render.';
+
+    res.status(201).json({
+      success: true,
+      data,
+      emailSent: adminEmailSent,
+      adminEmailSent,
+      acknowledgmentEmailSent,
+      message: deliveryMessage
+    });
   } catch (error) {
     console.error('submitMessage error:', error);
     res.status(500).json({ success: false, message: error.message });
