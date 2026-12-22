@@ -52,6 +52,21 @@ app.get('/health', (req, res) => {
   res.json({ success: true, message: 'Server is running', timestamp: new Date().toISOString() });
 });
 
+// API index for direct browser checks
+app.get('/api', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Portfolio API is running',
+    endpoints: {
+      health: '/health',
+      skills: '/api/skills',
+      projects: '/api/projects',
+      services: '/api/services',
+      messages: 'POST/api/messages'
+    }
+  });
+});
+
 // API routes
 app.use('/api', apiRoutes);
 
