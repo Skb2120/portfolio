@@ -57,7 +57,9 @@ export default function AdminLogin() {
 
       const userData = { email: result.email, uid: result.localId };
 
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+      const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.PROD
+        ? 'https://portfolio-4wy1.onrender.com/api'
+        : 'http://localhost:5000/api');
       const sessionResponse = await fetch(`${apiUrl}/admin/session`, {
         method: 'POST',
           headers: { Authorization: `Bearer ${result.idToken}` }
