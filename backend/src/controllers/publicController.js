@@ -140,6 +140,10 @@ export async function submitMessage(req, res) {
       emailSent: adminEmailSent,
       adminEmailSent,
       acknowledgmentEmailSent,
+      emailFailureCodes: {
+        admin: adminEmailSent ? null : adminEmailResult.errorCode || (!isEmailConfigured() ? 'SMTP_NOT_CONFIGURED' : 'ADMIN_RECIPIENT_OR_SMTP_REJECTED'),
+        acknowledgment: acknowledgmentEmailSent ? null : acknowledgmentResult.errorCode || (!isEmailConfigured() ? 'SMTP_NOT_CONFIGURED' : 'SMTP_REJECTED')
+      },
       message: deliveryMessage
     });
   } catch (error) {
