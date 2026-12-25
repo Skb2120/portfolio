@@ -1,10 +1,45 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { GlassCard, GlassInput, GlassButton, GlassTextarea, GlassSelect, GlassBadge } from '../../components/ui/GlassCard';
 import { useToast } from '../../context/ToastContext';
 import { adminApi } from '../../services/api';
-import { Loader2, Save, Bell, Shield, Palette, Globe, Database, Key, Moon, Sun, Monitor } from 'lucide-react';
+import { Loader2, Save, Bell, Shield, Palette, Globe, Database, Moon, Sun, Monitor } from 'lucide-react';
+
+const defaultSettings = {
+  site_name: 'SKB Portfolio',
+  site_description: 'Embedded Systems & IoT Engineer',
+  contact_email: 'contact@skb.dev',
+  social_github: 'https://github.com',
+  social_linkedin: 'https://linkedin.com',
+  social_twitter: '',
+  theme: 'system',
+  accent_color: 'cyan',
+  animations_enabled: true,
+  analytics_id: '',
+  maintenance_mode: false
+};
+
+const preferenceKeys = [
+  'theme', 'accent_color', 'animations_enabled', 'analytics_id',
+  'maintenance_mode', 'notify_new_message', 'notify_project_inquiry',
+  'notify_weekly_digest', 'notify_security_alerts'
+];
+
+const toBackendSettings = settings => ({
+  name: settings.site_name,
+  bio: settings.site_description,
+  email: settings.contact_email,
+  github_url: settings.social_github,
+  linkedin_url: settings.social_linkedin,
+  twitter_url: settings.social_twitter
+});
+
+const toPreferences = settings => Object.fromEntries(
+  preferenceKeys
+    .filter(key => Object.prototype.hasOwnProperty.call(settings, key))
+    .map(key => [key, settings[key]])
+);
 
 const themeOptions = [
   { value: 'system', label: 'System', icon: Monitor },
@@ -22,32 +57,42 @@ const accentColorOptions = [
 export default function AdminSettings() {
   const { user } = useAuth();
   const { success: showSuccess, error: showError } = useToast();
-  const [settings, setSettings] = useState({
-    site_name: 'SKB Portfolio',
-    site_description: 'Embedded Systems & IoT Engineer',
-    contact_email: 'contact@skb.dev',
-    social_github: 'https://github.com',
-    social_linkedin: 'https://linkedin.com',
-    social_twitter: '',
-    theme: 'system',
-    accent_color: 'cyan',
-    animations_enabled: true,
-    analytics_id: '',
-    maintenance_mode: false
-  });
+  const [settings, setSettings] = useState(defaultSettings);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
   const [formErrors, setFormErrors] = useState({});
 
-  useEffect(() => {
-    // Load settings from localStorage or API
-    const saved = localStorage.getItem('admin_settings');
-    if (saved) {
-      setSettings(JSON.parse(saved));
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const response = await adminApi.getSettings();
+      const savedPreferences = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+      const data = response.data.data || {};
+      setSettings({
+        ...defaultSettings,
+        ...toPreferences(savedPreferences),
+        site_name: data.name ?? defaultSettings.site_name,
+        site_description: data.bio ?? defaultSettings.site_description,
+        contact_email: data.email ?? defaultSettings.contact_email,
+        social_github: data.github_url ?? defaultSettings.social_github,
+        social_linkedin: data.linkedin_url ?? defaultSettings.social_linkedin,
+        social_twitter: data.twitter_url ?? defaultSettings.social_twitter
+      });
+    } catch (error) {
+      const message = error.response?.data?.message || 'Could not load settings from the backend.';
+      setLoadError(message);
+      showError(message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  }, []);
+  }, [showError]);
+
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -58,33 +103,48 @@ export default function AdminSettings() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      // In production, this would call adminApi.updateSettings(settings)
-      localStorage.setItem('admin_settings', JSON.stringify(settings));
+      const response = await adminApi.updateSettings(toBackendSettings(settings));
+      localStorage.setItem('admin_settings', JSON.stringify(toPreferences(settings)));
+      const data = response.data.data || {};
+      setSettings(prev => ({
+        ...prev,
+        site_name: data.name ?? prev.site_name,
+        site_description: data.bio ?? prev.site_description,
+        contact_email: data.email ?? prev.contact_email,
+        social_github: data.github_url ?? prev.social_github,
+        social_linkedin: data.linkedin_url ?? prev.social_linkedin,
+        social_twitter: data.twitter_url ?? prev.social_twitter
+      }));
       showSuccess('Settings saved successfully');
-    } catch (err) {
-      showError('Failed to save settings');
+    } catch (error) {
+      showError(error.response?.data?.message || 'Failed to save settings to the backend.');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (window.confirm('Reset all settings to defaults?')) {
-      localStorage.removeItem('admin_settings');
-      setSettings({
-        site_name: 'SKB Portfolio',
-        site_description: 'Embedded Systems & IoT Engineer',
-        contact_email: 'contact@skb.dev',
-        social_github: 'https://github.com',
-        social_linkedin: 'https://linkedin.com',
-        social_twitter: '',
-        theme: 'system',
-        accent_color: 'cyan',
-        animations_enabled: true,
-        analytics_id: '',
-        maintenance_mode: false
-      });
-      showSuccess('Settings reset to defaults');
+      setSaving(true);
+      try {
+        const response = await adminApi.updateSettings(toBackendSettings(defaultSettings));
+        localStorage.removeItem('admin_settings');
+        const data = response.data.data || {};
+        setSettings({
+          ...defaultSettings,
+          site_name: data.name ?? defaultSettings.site_name,
+          site_description: data.bio ?? defaultSettings.site_description,
+          contact_email: data.email ?? defaultSettings.contact_email,
+          social_github: data.github_url ?? defaultSettings.social_github,
+          social_linkedin: data.linkedin_url ?? defaultSettings.social_linkedin,
+          social_twitter: data.twitter_url ?? defaultSettings.social_twitter
+        });
+        showSuccess('Settings reset successfully');
+      } catch (error) {
+        showError(error.response?.data?.message || 'Failed to reset settings in the backend.');
+      } finally {
+        setSaving(false);
+      }
     }
   };
 
@@ -115,7 +175,7 @@ export default function AdminSettings() {
         <motion.div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div>
             <h1 className="text-3xl font-bold text-gradient-primary font-display">Settings</h1>
-            <p className="text-text-secondary mt-1">Configure your portfolio settings</p>
+            <p className="text-text-secondary mt-1">Portfolio details save to the backend; preferences stay in this browser.</p>
           </div>
           <div className="flex gap-3">
             <GlassButton variant="secondary" onClick={handleReset}>
@@ -127,6 +187,13 @@ export default function AdminSettings() {
             </GlassButton>
           </div>
         </motion.div>
+
+        {loadError && (
+          <div className="mb-6 rounded-xl border border-neon-red/30 bg-neon-red/5 p-4 text-sm text-rose-300" role="alert">
+            <p>{loadError}</p>
+            <GlassButton variant="secondary" className="mt-3" onClick={loadSettings}>Retry loading settings</GlassButton>
+          </div>
+        )}
 
         {/* Tab Navigation */}
         <GlassCard className="p-1 mb-6" hover={false}>
@@ -346,24 +413,10 @@ export default function AdminSettings() {
                 />
 
                 <div className="pt-4 border-t border-border-subtle">
-                  <h3 className="text-sm font-semibold text-text-secondary mb-4">API Keys (Stored Securely)</h3>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <GlassInput
-                      label="Supabase URL"
-                      name="supabase_url"
-                      value={settings.supabase_url || ''}
-                      onChange={handleChange}
-                      placeholder="https://xxx.supabase.co"
-                    />
-                    <GlassInput
-                      label="Supabase Anon Key"
-                      name="supabase_key"
-                      type="password"
-                      value={settings.supabase_key || ''}
-                      onChange={handleChange}
-                      placeholder="eyJhbGciOiJIUzI1NiIs..."
-                    />
-                  </div>
+                  <h3 className="text-sm font-semibold text-text-secondary mb-2">Backend connection</h3>
+                  <p className="text-text-muted text-sm">
+                    Supabase and Firebase credentials are managed in backend environment variables, not in browser settings.
+                  </p>
                 </div>
               </GlassCard>
             )}
@@ -395,34 +448,9 @@ export default function AdminSettings() {
 
                 <div className="pt-4 border-t border-border-subtle">
                   <h3 className="text-sm font-semibold text-text-secondary mb-4">Admin Access</h3>
-                  <GlassInput
-                    label="Allowed Admin Emails (comma separated)"
-                    name="admin_emails"
-                    value={settings.admin_emails || import.meta.env.VITE_ADMIN_EMAILS || 'admin@skb.com'}
-                    onChange={handleChange}
-                    placeholder="admin@skb.com, backup@skb.com"
-                  />
-                </div>
-
-                <div className="pt-4 border-t border-border-subtle">
-                  <h3 className="text-sm font-semibold text-text-secondary mb-4">API Security</h3>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <GlassInput
-                      label="Rate Limit (requests/minute)"
-                      name="rate_limit"
-                      type="number"
-                      value={settings.rate_limit || 60}
-                      onChange={handleChange}
-                    />
-                    <GlassInput
-                      label="JWT Secret (auto-generated)"
-                      name="jwt_secret"
-                      type="password"
-                      value={settings.jwt_secret || 'auto-generated'}
-                      onChange={handleChange}
-                      readOnly
-                    />
-                  </div>
+                  <p className="text-text-muted text-sm">
+                    Admin authorization is controlled by the backend `ADMIN_EMAILS` environment variable.
+                  </p>
                 </div>
               </GlassCard>
             )}

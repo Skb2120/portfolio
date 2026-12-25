@@ -2,6 +2,7 @@ services:
   - type: web
     name: skb-portfolio-backend
     env: node
+    rootDir: backend
     region: oregon
     plan: free
     buildCommand: npm install
@@ -19,6 +20,8 @@ services:
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_API_KEY
         sync: false
       - key: FIREBASE_PRIVATE_KEY
         sync: false

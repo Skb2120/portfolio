@@ -5,6 +5,26 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { GlassCard, GlassInput, GlassButton } from '../../components/ui/GlassCard';
 import { useToast } from '../../context/ToastContext';
 import { Mail, Lock, LogIn, Loader2, Cpu, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { API_URL } from '../../services/api';
+
+function getAuthErrorMessage(code) {
+  switch (code) {
+    case 'EMAIL_NOT_FOUND':
+    case 'INVALID_PASSWORD':
+    case 'INVALID_LOGIN_CREDENTIALS':
+      return 'Invalid email or password.';
+    case 'USER_DISABLED':
+      return 'This Firebase account has been disabled.';
+    case 'TOO_MANY_ATTEMPTS_TRY_LATER':
+      return 'Too many sign-in attempts. Try again later.';
+    case 'OPERATION_NOT_ALLOWED':
+      return 'Email/password sign-in is not enabled for this Firebase project.';
+    case 'API_KEY_INVALID':
+      return 'Firebase authentication is misconfigured. Check the frontend Firebase API key.';
+    default:
+      return 'Firebase sign-in failed. Check the account and Firebase configuration.';
+  }
+}
 
 export default function AdminLogin() {
   const { login } = useAuth();
@@ -25,21 +45,65 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      const adminEmails = (import.meta.env.VITE_ADMIN_EMAILS || 'admin@skb.com').split(',').map(e => e.trim());
+      const normalizedEmail = email.trim().toLowerCase();
+      const adminEmails = (import.meta.env.VITE_ADMIN_EMAILS || '')
+        .split(',')
+        .map(value => value.trim().toLowerCase())
+        .filter(Boolean);
 
-      if (!adminEmails.includes(email)) {
+      if (!adminEmails.includes(normalizedEmail)) {
         throw new Error('Unauthorized: Admin access required');
       }
+      if (!password) throw new Error('Enter your Firebase password.');
 
-      const token = 'mock-admin-token';
-      const userData = { email, uid: 'admin-' + Date.now() };
+      const firebaseApiKey = import.meta.env.VITE_FIREBASE_API_KEY;
+      if (!firebaseApiKey) {
+        throw new Error('Firebase is not configured. Set VITE_FIREBASE_API_KEY in the frontend environment.');
+      }
 
-      login(token, userData);
+      const signInResponse = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(firebaseApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: normalizedEmail, password, returnSecureToken: true }),
+          signal: AbortSignal.timeout(10000)
+        }
+      );
+      const session = await signInResponse.json().catch(() => ({}));
+      if (!signInResponse.ok || !session.idToken || !session.refreshToken) {
+        throw new Error(getAuthErrorMessage(session.error?.message));
+      }
+
+      const validationResponse = await fetch(`${API_URL}/admin/session`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.idToken}` },
+        signal: AbortSignal.timeout(90000)
+      });
+      const validation = await validationResponse.json().catch(() => ({}));
+      if (!validationResponse.ok) {
+        throw new Error(validation.message || 'The backend rejected this admin account. Check Firebase and ADMIN_EMAILS configuration.');
+      }
+
+      const userData = {
+        email: validation.user?.email || session.email || normalizedEmail,
+        uid: validation.user?.uid || session.localId
+      };
+      login({
+        idToken: session.idToken,
+        refreshToken: session.refreshToken,
+        expiresIn: session.expiresIn
+      }, userData);
       showSuccess('Welcome back, SKB-Admin!');
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err.message);
-      showError(err.message);
+      const message = err.name === 'TimeoutError'
+        ? 'Sign-in timed out. Check your network and try again.'
+        : err instanceof TypeError
+          ? 'Could not connect to Firebase or the backend. Check the network and backend status.'
+          : err.message || 'Sign-in failed.';
+      setError(message);
+      showError(message);
     } finally {
       setLoading(false);
     }
@@ -153,12 +217,9 @@ export default function AdminLogin() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7 }}
           >
-            <p className="text-text-muted text-sm mb-3">
-              Demo mode: Use any admin email from allowlist
+            <p className="text-text-muted text-sm">
+              Sign in with an enabled Firebase account authorized for admin access.
             </p>
-            <div className="text-xs font-mono text-text-muted bg-bg-elevated/50 px-3 py-1.5 rounded inline-block">
-              {import.meta.env.VITE_ADMIN_EMAILS || 'admin@skb.com'}
-            </div>
           </motion.div>
         </GlassCard>
 

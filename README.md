@@ -105,8 +105,10 @@ cp .env.example .env
 
 1. Create Firebase project
 2. Enable Authentication (Email/Password)
-3. Generate Service Account key
-4. Add authorized admin emails to `ADMIN_EMAILS`
+3. Create an Authentication user for each admin who should sign in
+4. Copy the Firebase Web API key into `VITE_FIREBASE_API_KEY` in the frontend and `FIREBASE_API_KEY` in the backend
+5. Set the same authorized admin emails in frontend `VITE_ADMIN_EMAILS` and backend `ADMIN_EMAILS`
+6. Configure Firebase project ID in `FIREBASE_PROJECT_ID`
 
 ### 4. Environment Variables
 
@@ -124,6 +126,7 @@ ADMIN_EMAILS=admin@skb.com,your-email@example.com
 ```env
 VITE_API_URL=http://localhost:5000/api
 VITE_ADMIN_EMAILS=admin@skb.com,your-email@example.com
+VITE_FIREBASE_API_KEY=your-firebase-web-api-key
 VITE_EMAILJS_SERVICE_ID=your-emailjs-service-id
 VITE_EMAILJS_PUBLIC_KEY=your-emailjs-public-key
 VITE_EMAILJS_NOTIFICATION_TEMPLATE_ID=your-notification-template-id
@@ -199,17 +202,18 @@ Visit `http://localhost:5173`
 1. Connect GitHub repository
 2. Build command: `npm run build`
 3. Publish directory: `dist`
-4. Add `VITE_API_URL`, `VITE_ADMIN_EMAILS`, and the four `VITE_EMAILJS_*` values from `frontend/.env.example` in Netlify environment variables, then redeploy
+4. Add `VITE_API_URL`, `VITE_ADMIN_EMAILS`, `VITE_FIREBASE_API_KEY`, and the four `VITE_EMAILJS_*` values from `frontend/.env.example` in Netlify environment variables, then redeploy
 5. Add the deployed frontend origin to EmailJS allowed origins
 6. Update `netlify.toml` with your backend URL
 
 ### Backend (Render)
 1. Create new Web Service
 2. Connect GitHub repository
-3. Build command: `npm install`
-4. Start command: `npm start`
-4. Set the backend Supabase and Firebase environment variables; no mail-provider credentials are needed on the backend
-5. Update `render.yaml` with your frontend URL
+3. Set the service root directory to `backend` (already set in `backend/render.yaml`)
+4. Build command: `npm install`
+5. Start command: `npm start`
+6. Set the backend Supabase and Firebase environment variables; in particular, `FIREBASE_API_KEY` must be set for admin-token verification. No mail-provider credentials are needed on the backend.
+7. Set `FRONTEND_URL` to the deployed frontend origin and keep `VITE_API_URL` set to `https://portfolio-4wy1.onrender.com/api` (or the actual active Render URL) in the frontend deployment. The free Render plan may sleep when idle, so its first request can take up to about 90 seconds; the frontend now allows that startup delay.
 
 ## 📚 API Endpoints
 

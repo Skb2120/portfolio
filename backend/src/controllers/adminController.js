@@ -188,7 +188,7 @@ export async function uploadProjectImage(req, res) {
     const fileExt = file.name.split('.').pop();
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
     const filePath = `projects/${fileName}`;
-    const result = await uploadImage(file, filePath);
+    const result = await uploadImage(file.data, filePath, file.mimetype);
     if (!result.success) throw new Error(result.message);
     res.json({ success: true, data: { url: result.url, path: result.path } });
   } catch (error) { console.error('uploadProjectImage error:', error); res.status(500).json({ success: false, message: error.message }); }

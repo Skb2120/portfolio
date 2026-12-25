@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { clearAdminSession, refreshAdminToken, saveAdminSession } from '../services/adminAuth';
+import { API_URL } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -19,20 +20,33 @@ export function AuthProvider({ children }) {
     }
     let active = true;
     (async () => {
+      let backendUnavailable = false;
       try {
         // Refresh on app boot so an old ID token never generates a 401
         // while restoring the admin session.
         const token = await refreshAdminToken();
         if (!token) throw new Error('Missing token');
-        const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.PROD
-          ? 'https://portfolio-4wy1.onrender.com/api'
-          : 'http://localhost:5000/api');
-        const response = await fetch(`${apiUrl}/admin/session`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-        if (!response.ok) throw new Error('Session is no longer valid');
+        const response = await fetch(`${API_URL}/admin/session`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(90000)
+        });
+        if (response.status === 401 || response.status === 403) throw new Error('Session is no longer valid');
+        if (!response.ok) {
+          backendUnavailable = true;
+          return;
+        }
         if (active) setUser(JSON.parse(userData));
-      } catch {
-        clearAdminSession();
-        if (active) setUser(null);
+      } catch (error) {
+        backendUnavailable = error instanceof TypeError
+          || error.name === 'TimeoutError'
+          || error.name === 'AbortError';
+        if (backendUnavailable) {
+          if (active) setUser(JSON.parse(userData));
+        } else {
+          clearAdminSession();
+          if (active) setUser(null);
+        }
       } finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };

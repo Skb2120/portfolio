@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import fileUpload from 'express-fileupload';
 import { authenticateAdmin } from '../middleware/auth.js';
 import {
   getDashboard,
@@ -36,7 +37,9 @@ router.delete('/skills/:id', deleteSkill);
 router.post('/projects', createProject);
 router.put('/projects/:id', updateProject);
 router.delete('/projects/:id', deleteProject);
-router.post('/projects/upload-image', uploadProjectImage);
+router.post('/projects/upload-image', fileUpload({
+  limits: { fileSize: 5 * 1024 * 1024 }
+}), uploadProjectImage);
 
 // Services
 router.post('/services', createService);

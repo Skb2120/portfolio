@@ -1,13 +1,15 @@
 import axios from 'axios';
 import { clearAdminSession, getUsableAdminToken, refreshAdminToken } from './adminAuth';
 
-const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD
+export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD
   ? 'https://portfolio-4wy1.onrender.com/api'
   : 'http://localhost:5000/api');
 
+const API_TIMEOUT_MS = 90000;
+
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 15000,
+  timeout: API_TIMEOUT_MS,
   headers: {
     'Content-Type': 'application/json'
   }

@@ -2,12 +2,12 @@ import { supabase } from './database.js';
 
 const BUCKET_NAME = 'project-images';
 
-export async function uploadImage(file, filePath) {
+export async function uploadImage(file, filePath, contentType = 'image/jpeg') {
   try {
     const { data, error } = await supabase.storage
       .from(BUCKET_NAME)
       .upload(filePath, file, {
-        contentType: file.mimetype || 'image/jpeg',
+        contentType,
         upsert: true
       });
 
