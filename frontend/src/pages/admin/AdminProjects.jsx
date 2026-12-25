@@ -81,7 +81,7 @@ export default function AdminProjects() {
         project_url: project.project_url || '',
         image_url: project.image_url || '',
         featured: project.featured || false,
-        highlights: (project.highlights || []).join('\n')
+        highlights: (project.highlights || []).join(',')
       });
     } else {
       setEditingProject(null);
