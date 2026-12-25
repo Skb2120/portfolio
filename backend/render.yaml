@@ -30,15 +30,3 @@ services:
         sync: false
       - key: ADMIN_EMAILS
         sync: false
-      - key: CONTACT_NOTIFICATION_EMAIL
-        sync: false
-      - key: SMTP_HOST
-        value: smtp.gmail.com
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
-      - key: SMTP_FROM_NAME
-        value: SKB Portfolio

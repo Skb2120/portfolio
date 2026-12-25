@@ -62,19 +62,8 @@ app.get('/api', (req, res) => {
       skills: '/api/skills',
       projects: '/api/projects',
       services: '/api/services',
-      messages: 'POST/api/messages'
+      messages: 'POST /api/messages'
     }
-  });
-});
-
-// Explain the contact endpoint when someone opens its URL in a browser (GET).
-app.get('/api/messages', (req, res) => {
-  res.json({
-    success: true,
-    message: 'The messages endpoint is available. Submit a POST request from the contact form.',
-    method: 'POST',
-    endpoint: '/api/messages',
-    requiredFields: ['name', 'email', 'message']
   });
 });
 

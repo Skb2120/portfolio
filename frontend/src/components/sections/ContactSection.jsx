@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import gsap from 'gsap';
 import { Mail, Phone, Briefcase, MessageSquare, Send, Loader2, MapPin, Clock, Github, Linkedin } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 import { GlassCard, GlassButton, GlassInput, GlassSelect, GlassTextarea, GlassBadge } from '../ui/GlassCard';
 import { publicApi } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -48,11 +49,60 @@ export function ContactSection() {
     if (!validateForm()) return;
     setSubmitting(true);
     try {
-      const response = await publicApi.submitMessage(formData);
-      const result = response.data;
-      if (result.emailSent) showSuccess('Message sent. An email notification was delivered.');
-      else showWarning(result.message || 'Message saved. Email notification is not configured yet.');
+      await publicApi.submitMessage(formData);
       setFormData({ name: '', email: '', phone: '', service: '', project_idea: '', message: '' });
+
+      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+      const notificationTemplateId = import.meta.env.VITE_EMAILJS_NOTIFICATION_TEMPLATE_ID;
+      const autoReplyTemplateId = import.meta.env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID;
+
+      if (!serviceId || !publicKey || !notificationTemplateId || !autoReplyTemplateId) {
+        showWarning('Message saved, but EmailJS is not configured yet. The submission is available in Admin → Messages.');
+        return;
+      }
+
+      const commonParams = {
+        from_name: formData.name.trim(),
+        reply_to: formData.email.trim(),
+        phone: formData.phone.trim() || 'Not provided',
+        service: formData.service || 'Not specified',
+        project_idea: formData.project_idea.trim() || 'Not provided',
+        message: formData.message.trim(),
+        submitted_at: new Date().toLocaleString()
+      };
+      const emailResults = await Promise.allSettled([
+        emailjs.send(serviceId, notificationTemplateId, commonParams, { publicKey }),
+        emailjs.send(serviceId, autoReplyTemplateId, {
+          ...commonParams,
+          email: formData.email.trim(),
+          user_email: formData.email.trim(),
+          recipient_email: formData.email.trim(),
+          to_email: formData.email.trim(),
+          name: formData.name.trim(),
+          to_name: formData.name.trim()
+        }, { publicKey })
+      ]);
+      const adminEmailSent = emailResults[0].status === 'fulfilled';
+      const acknowledgmentEmailSent = emailResults[1].status === 'fulfilled';
+
+      if (adminEmailSent && acknowledgmentEmailSent) {
+        showSuccess('Message sent. EmailJS accepted the notification and confirmation emails.');
+      } else {
+        const failedEmails = emailResults
+          .map((result, index) => {
+            if (result.status !== 'rejected') return null;
+            const emailType = index === 0 ? 'notification email' : 'confirmation email';
+            const reason = typeof result.reason?.text === 'string'
+              ? result.reason.text
+              : typeof result.reason?.message === 'string'
+                ? result.reason.message
+                : 'EmailJS request failed';
+            return `${emailType}: ${reason.slice(0, 160)}`;
+          })
+          .filter(Boolean);
+        showWarning(`Message saved, but ${failedEmails.join('; ')}.`);
+      }
     } catch (err) {
       showError(err.response?.data?.message || 'Failed to send message. Please try again.');
     } finally {
@@ -185,14 +235,14 @@ export function ContactSection() {
                     >
                       <Linkedin className="w-5 h-5" aria-hidden="true" />
                     </motion.a>
-                    <a
+                    <motion.a
                       href="mailto:sarathkumarbme27@gmail.com"
                       className="w-10 h-10 rounded-xl glass flex items-center justify-center text-text-muted hover:text-neon-magenta hover:border-neon-magenta/50 transition-all group"
                       aria-label="Email"
                       whileHover={{ scale: 1.1, y: -2 }}
                     >
                       <Mail className="w-5 h-5" aria-hidden="true" />
-                    </a>
+                    </motion.a>
                   </div>
                 </div>
               </div>

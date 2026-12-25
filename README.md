@@ -11,7 +11,7 @@ A production-ready, futuristic personal portfolio website for **Sarathkumar Bala
 - **Supabase Database** - PostgreSQL with Row Level Security
 - **Supabase Storage** - Image upload and management
 - **Firebase Authentication** - Secure admin authentication
-- **SMTP Email** - Contact form notifications via Gmail
+- **Email** - Contact notifications and sender confirmations via EmailJS
 - **Admin Dashboard** - Complete CRUD for skills, projects, services, messages
 
 ## 🛠 Tech Stack
@@ -28,7 +28,7 @@ A production-ready, futuristic personal portfolio website for **Sarathkumar Bala
 - Node.js + Express
 - Firebase Admin SDK
 - Supabase JavaScript SDK
-- Nodemailer (Gmail SMTP)
+- EmailJS
 
 ### Database & Storage
 - Supabase PostgreSQL
@@ -76,7 +76,7 @@ skb-portfolio/
 - Node.js 18+
 - Supabase account
 - Firebase project
-- Gmail account with App Password
+- EmailJS account
 
 ### 1. Clone and Setup
 
@@ -118,17 +118,68 @@ FIREBASE_PROJECT_ID=your-project-id
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 FIREBASE_CLIENT_EMAIL=firebase-adminsdk@your-project.iam.gserviceaccount.com
 ADMIN_EMAILS=admin@skb.com,your-email@example.com
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-gmail-app-password
 ```
 
 **Frontend (.env):**
 ```env
 VITE_API_URL=http://localhost:5000/api
 VITE_ADMIN_EMAILS=admin@skb.com,your-email@example.com
+VITE_EMAILJS_SERVICE_ID=your-emailjs-service-id
+VITE_EMAILJS_PUBLIC_KEY=your-emailjs-public-key
+VITE_EMAILJS_NOTIFICATION_TEMPLATE_ID=your-notification-template-id
+VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID=your-auto-reply-template-id
 ```
 
-### 5. Run Development
+### 5. Configure EmailJS
+
+EmailJS sends the two emails from the browser after the backend saves the submission. Follow these steps:
+
+1. **Connect your inbox.** Sign up at [EmailJS](https://www.emailjs.com/), open **Email Services**, choose **Add New Service**, select your email provider, and connect the account that should send the messages. Verify the sender if your provider requires it. Copy the resulting **Service ID**.
+   See [EmailJS: Adding an email service](https://www.emailjs.com/docs/tutorial/adding-email-service/).
+2. **Create the inbox notification template.** Open **Email Templates** and create a template. Set **To Email** to your own inbox address (type it directly; do not use a form-supplied recipient). Set **Reply-To** to `{{reply_to}}` and, if available, **From Name** to `{{from_name}}`. A sample subject and body:
+   ```text
+   Subject: New portfolio message from {{from_name}}
+
+   Name: {{from_name}}
+   Email: {{reply_to}}
+   Phone: {{phone}}
+   Service: {{service}}
+   Project idea: {{project_idea}}
+   Message: {{message}}
+   Submitted: {{submitted_at}}
+   ```
+   Save the template and copy its **Template ID**.
+3. **Create the submitter confirmation template.** Create another template. Set **To Email** to `{{to_email}}`, **From Name** to your portfolio name, and use this subject and body so the sender knows their message was received:
+   ```text
+   Subject: Thanks for reaching out, {{to_name}}
+
+   Hi {{to_name}},
+
+   Thank you for contacting me through my portfolio. I have received your message and will get back to you as soon as possible.
+
+   Your message:
+   Service: {{service}}
+   Project idea: {{project_idea}}
+   Message: {{message}}
+
+   Best regards,
+   Sarathkumar Balaji
+   ```
+   Save it and copy this template's **Template ID**. The form sends this confirmation to the email address the sender entered.
+4. **Copy the public key.** In the EmailJS dashboard, open your account's API keys and copy the **Public Key**. The frontend needs the public key; it must not contain an EmailJS private key.
+5. **Set frontend variables.** In `frontend/.env` (create it from `frontend/.env.example`), replace the placeholders:
+   ```env
+   VITE_EMAILJS_SERVICE_ID=service_id_from_step_1
+   VITE_EMAILJS_PUBLIC_KEY=public_key_from_step_4
+   VITE_EMAILJS_NOTIFICATION_TEMPLATE_ID=template_id_from_step_2
+   VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID=template_id_from_step_3
+   ```
+6. **Allow your website origins.** In EmailJS **Domains**, add `http://localhost:5173` for local testing and your deployed site origin (for example, `https://your-site.netlify.app`). Use the origin only—no page path or trailing slash. See [EmailJS: Domain allowlist](https://www.emailjs.com/docs/faq/can-i-add-my-domain-to-allowlist/).
+7. **Restart and test.** Restart `npm run dev` after changing `.env`, submit the contact form, and verify that the message appears in Admin → Messages, the notification reaches your inbox, and the sender receives the thank-you/received confirmation above. In production, set the same four `VITE_EMAILJS_*` values in Netlify and redeploy.
+
+The service ID, template IDs, and public key are intentionally visible to the browser. Keep the notification recipient fixed in its template, allowlist only your website origins, and never put an EmailJS private key or email-provider password in frontend variables. If EmailJS is not configured or an email fails, the submission is still saved and the form reports that email delivery did not complete.
+
+### 6. Run Development
 
 ```bash
 # Terminal 1 - Backend
@@ -148,15 +199,16 @@ Visit `http://localhost:5173`
 1. Connect GitHub repository
 2. Build command: `npm run build`
 3. Publish directory: `dist`
-4. Add environment variables
-5. Update `netlify.toml` with your backend URL
+4. Add `VITE_API_URL`, `VITE_ADMIN_EMAILS`, and the four `VITE_EMAILJS_*` values from `frontend/.env.example` in Netlify environment variables, then redeploy
+5. Add the deployed frontend origin to EmailJS allowed origins
+6. Update `netlify.toml` with your backend URL
 
 ### Backend (Render)
 1. Create new Web Service
 2. Connect GitHub repository
 3. Build command: `npm install`
 4. Start command: `npm start`
-4. Add environment variables from `.env.example`
+4. Set the backend Supabase and Firebase environment variables; no mail-provider credentials are needed on the backend
 5. Update `render.yaml` with your frontend URL
 
 ## 📚 API Endpoints
