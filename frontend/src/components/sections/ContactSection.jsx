@@ -87,7 +87,7 @@ export function ContactSection() {
       const acknowledgmentEmailSent = emailResults[1].status === 'fulfilled';
 
       if (adminEmailSent && acknowledgmentEmailSent) {
-        showSuccess('Message sent. EmailJS accepted the notification and confirmation emails.');
+        showSuccess('Message sent Successfully. accepted the notification and confirmation emails.');
       } else {
         const failedEmails = emailResults
           .map((result, index) => {
