@@ -1,9 +1,9 @@
 import axios from 'axios';
 import { clearAdminSession, getUsableAdminToken, refreshAdminToken } from './adminAuth';
 
-export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD
-  ? 'https://portfolio-4wy1.onrender.com/api'
-  : 'http://localhost:5000/api');
+export const API_URL = import.meta.env.DEV
+  ? '/api'
+  : import.meta.env.VITE_API_URL || 'https://portfolio-4wy1.onrender.com/api';
 
 const API_TIMEOUT_MS = 90000;
 

@@ -37,8 +37,7 @@ export default function AdminProjects() {
     github_url: '',
     project_url: '',
     image_url: '',
-    featured: false,
-    highlights: ''
+    featured: false
   });
   const [formErrors, setFormErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -81,7 +80,7 @@ export default function AdminProjects() {
         project_url: project.project_url || '',
         image_url: project.image_url || '',
         featured: project.featured || false,
-        highlights: (project.highlights || []).join(',')
+        
       });
     } else {
       setEditingProject(null);
@@ -94,8 +93,7 @@ export default function AdminProjects() {
         github_url: '',
         project_url: '',
         image_url: '',
-        featured: false,
-        highlights: ''
+        featured: false
       });
     }
     setFormErrors({});
@@ -132,8 +130,7 @@ export default function AdminProjects() {
         github_url: formData.github_url,
         project_url: formData.project_url,
         image_url: formData.image_url,
-        featured: formData.featured,
-        highlights: formData.highlights.split('\n').map(s => s.trim()).filter(Boolean)
+        featured: formData.featured
       };
 
       if (editingProject) {
@@ -470,14 +467,6 @@ export default function AdminProjects() {
             error={formErrors.description}
             placeholder="Detailed project description..."
             rows={5}
-          />
-
-          <GlassTextarea
-            label="Highlights (one per line)"
-            value={formData.highlights}
-            onChange={(e) => setFormData(prev => ({ ...prev, highlights: e.target.value }))}
-            placeholder="Key achievement 1\nKey achievement 2\nKey achievement 3"
-            rows={4}
           />
 
           <GlassInput

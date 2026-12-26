@@ -1144,3 +1144,271 @@ footer { background: rgba(10,11,13,.42); }
   .backdrop-services .section-backdrop-image { object-position: 58% 38%; opacity: .45; }
   .backdrop-contact .section-backdrop-image { object-position: center 36%; opacity: .62; }
 }
+
+/* Keep the skills summary readable when the category name and badges are long. */
+@media (max-width: 480px) {
+  .section-skills [role="tabpanel"] > .mb-8.flex {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-areas:
+      "icon title"
+      "badges badges";
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem;
+  }
+
+  .section-skills [role="tabpanel"] > .mb-8.flex > :first-child {
+    grid-area: icon;
+    width: 3rem;
+    height: 3rem;
+    border-radius: .9rem;
+  }
+
+  .section-skills [role="tabpanel"] > .mb-8.flex > :nth-child(2) {
+    grid-area: title;
+    min-width: 0;
+  }
+
+  .section-skills [role="tabpanel"] > .mb-8.flex > :nth-child(2) h3 {
+    font-size: clamp(1rem, 5vw, 1.25rem);
+    line-height: 1.25;
+    overflow-wrap: normal;
+  }
+
+  .section-skills [role="tabpanel"] > .mb-8.flex > .ml-auto {
+    grid-area: badges;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-left: 0;
+  }
+}
+
+/* Restrained red, gold, and violet feedback for the portfolio's interactive controls. */
+.portfolio-hero .hero-action,
+.portfolio-section .btn-primary,
+.portfolio-section .btn-secondary,
+.portfolio-section .btn-ghost,
+.portfolio-section .service-filter-button,
+.portfolio-section [role="tab"],
+.portfolio-section button:not([role="tab"]),
+.portfolio-nav .nav-cta,
+.portfolio-nav button:not(.nav-cta),
+.portfolio-hero .hero-down-link {
+  transition:
+    background-color .24s ease,
+    background-position .32s ease,
+    border-color .24s ease,
+    box-shadow .24s ease,
+    color .24s ease;
+}
+
+.portfolio-hero .hero-action-primary,
+.portfolio-section .btn-primary {
+  background-size: 200% 100%;
+  background-position: left center;
+}
+
+.portfolio-hero .hero-action-secondary,
+.portfolio-section .btn-secondary,
+.portfolio-section .btn-ghost,
+.portfolio-section .service-filter-button,
+.portfolio-nav .nav-cta {
+  background-color: rgba(139, 120, 216, .08);
+}
+
+.portfolio-hero .hero-down-link {
+  border-radius: .6rem;
+}
+
+.section-skills [role="tab"][aria-selected="true"],
+.section-projects [role="tab"][aria-selected="true"] {
+  background-image: linear-gradient(110deg, #e9473d 0%, #f4bd4d 60%, #8878d6 100%);
+  color: #151012;
+  box-shadow: 0 0 0 1px rgba(244, 189, 77, .24), 0 8px 24px rgba(139, 120, 216, .2);
+}
+
+.portfolio-hero .hero-action:focus-visible,
+.portfolio-section button:focus-visible,
+.portfolio-nav button:focus-visible,
+.portfolio-nav a:focus-visible {
+  outline: 2px solid #f4bd4d;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .portfolio-hero .hero-action-primary:hover,
+  .portfolio-section .btn-primary:hover {
+    background-position: right center;
+    box-shadow: 0 12px 30px rgba(239, 67, 56, .28), 0 0 24px rgba(139, 120, 216, .2);
+  }
+
+  .portfolio-hero .hero-action-secondary:hover,
+  .portfolio-section .btn-secondary:hover,
+  .portfolio-section .btn-ghost:hover,
+  .portfolio-section .service-filter-button:hover,
+  .portfolio-section button:not([role="tab"]):not(.btn-primary):not(.service-filter-button):hover,
+  .portfolio-nav .nav-cta:hover,
+  .portfolio-nav button:not(.nav-cta):hover,
+  .portfolio-hero .hero-down-link:hover {
+    background-color: rgba(139, 120, 216, .2);
+    border-color: rgba(244, 189, 77, .64);
+    box-shadow: 0 0 20px rgba(139, 120, 216, .18), 0 0 14px rgba(239, 67, 56, .12);
+    color: #f6d692;
+  }
+
+  .section-skills [role="tab"]:not([aria-selected="true"]):hover,
+  .section-projects [role="tab"]:not([aria-selected="true"]):hover {
+    background-color: rgba(139, 120, 216, .16);
+    color: #f6d692;
+  }
+}
+
+.portfolio-hero .hero-action:active,
+.portfolio-section button:active:not(:disabled),
+.portfolio-nav button:active:not(:disabled) {
+  box-shadow: 0 0 0 2px rgba(244, 189, 77, .25), 0 0 18px rgba(239, 67, 56, .18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-hero .hero-action,
+  .portfolio-section .btn-primary,
+  .portfolio-section .btn-secondary,
+  .portfolio-section .btn-ghost,
+  .portfolio-section .service-filter-button,
+  .portfolio-section [role="tab"],
+  .portfolio-section button:not([role="tab"]),
+  .portfolio-nav .nav-cta,
+  .portfolio-nav button:not(.nav-cta),
+  .portfolio-hero .hero-down-link {
+    transition: none;
+  }
+}
+
+/* Center action icons and give each control family its own technical silhouette. */
+.portfolio-hero .hero-action,
+.portfolio-section .btn-primary,
+.portfolio-section .btn-secondary,
+.portfolio-section .btn-ghost,
+.portfolio-section .service-detail-button,
+.portfolio-section [role="tab"],
+.portfolio-section .project-card-action,
+.portfolio-nav .nav-cta,
+.portfolio-nav button[aria-label="Open menu"],
+.portfolio-nav button[aria-label="Close menu"] {
+  align-items: center;
+}
+
+.portfolio-section .btn-primary,
+.portfolio-section .btn-secondary,
+.portfolio-section .btn-ghost {
+  display: inline-flex;
+  justify-content: center;
+  gap: .6rem;
+}
+
+.portfolio-hero .hero-action-primary,
+.portfolio-section .btn-primary,
+.portfolio-nav .nav-cta {
+  border-radius: .78rem .78rem .78rem .18rem;
+}
+
+.portfolio-hero .hero-action-secondary,
+.portfolio-section .btn-secondary {
+  border-radius: .6rem 1.1rem .6rem .2rem;
+}
+
+.portfolio-section .btn-ghost,
+.portfolio-hero .hero-down-link {
+  border-radius: .15rem .7rem .15rem .7rem;
+}
+
+.portfolio-section .service-filter-button {
+  border-radius: .55rem .8rem .55rem .2rem;
+}
+
+.portfolio-section [role="tab"] {
+  border-radius: .5rem .5rem .18rem .5rem;
+}
+
+.portfolio-section .project-card-action {
+  border-radius: .65rem .2rem .65rem .2rem;
+}
+
+.portfolio-section .service-detail-button {
+  border-radius: .4rem 1rem .4rem 1rem;
+}
+
+.portfolio-nav button[aria-label="Open menu"],
+.portfolio-nav button[aria-label="Close menu"] {
+  display: inline-flex;
+  justify-content: center;
+  border-radius: .45rem 1rem .45rem 1rem;
+}
+
+.portfolio-hero .hero-action svg,
+.portfolio-hero .hero-down-link svg,
+.portfolio-section button svg,
+.portfolio-nav button svg {
+  flex: 0 0 auto;
+  vertical-align: middle;
+  transition: transform .24s cubic-bezier(.2, .75, .25, 1);
+}
+
+.section-skills [role="tab"][aria-selected="true"] {
+  background-image: linear-gradient(125deg, #6956b5 0%, #a27bd2 58%, #f4bd4d 100%);
+  box-shadow: 0 0 0 1px rgba(162, 123, 210, .28), 0 8px 24px rgba(105, 86, 181, .24);
+}
+
+.section-projects [role="tab"][aria-selected="true"] {
+  background-image: linear-gradient(115deg, #e9473d 0%, #f4bd4d 62%, #8878d6 100%);
+}
+
+.section-services .service-filter-button.is-active {
+  border-color: rgba(244, 189, 77, .48);
+  background: linear-gradient(120deg, #f4bd4d 0%, #ef6752 66%, #8878d6 100%);
+  box-shadow: 0 5px 22px rgba(239, 67, 56, .18), 0 0 18px rgba(136, 120, 214, .18);
+}
+
+.section-services .service-filter-button.is-active svg {
+  color: #1b100c;
+}
+
+@media (hover: hover) {
+  .portfolio-hero .hero-action:hover svg,
+  .portfolio-section button:hover svg,
+  .portfolio-nav button:hover svg {
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  .portfolio-hero .hero-action:hover svg.lucide-arrow-right,
+  .portfolio-hero .hero-action:hover svg.lucide-arrow-up-right,
+  .portfolio-section button:hover svg.lucide-arrow-right,
+  .portfolio-section button:hover svg.lucide-arrow-up-right,
+  .portfolio-section button:hover svg.lucide-chevron-right,
+  .portfolio-section button:hover svg.lucide-send,
+  .portfolio-section button:hover svg.lucide-external-link,
+  .portfolio-nav button:hover svg.lucide-arrow-up-right {
+    transform: translate(3px, -1px);
+  }
+
+  .portfolio-hero .hero-down-link:hover svg.lucide-arrow-down {
+    transform: translateY(3px);
+  }
+}
+
+.portfolio-hero .hero-action:active svg,
+.portfolio-section button:active svg:not(.animate-spin),
+.portfolio-nav button:active svg {
+  transform: scale(.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-hero .hero-action svg,
+  .portfolio-hero .hero-down-link svg,
+  .portfolio-section button svg,
+  .portfolio-nav button svg {
+    transition: none;
+  }
+}

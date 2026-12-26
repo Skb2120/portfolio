@@ -44,8 +44,6 @@ export default function AdminServices() {
     tech_stack: '',
     availability: true,
     price: '',
-    timeline: '',
-    features: '',
     icon: ''
   });
   const [formErrors, setFormErrors] = useState({});
@@ -85,8 +83,6 @@ export default function AdminServices() {
         tech_stack: (service.tech_stack || []).join(', '),
         availability: service.availability !== false,
         price: service.price || '',
-        timeline: service.timeline || '',
-        features: (service.features || []).join('\n'),
         icon: service.icon || ''
       });
     } else {
@@ -98,8 +94,6 @@ export default function AdminServices() {
         tech_stack: '',
         availability: true,
         price: '',
-        timeline: '',
-        features: '',
         icon: ''
       });
     }
@@ -135,8 +129,6 @@ export default function AdminServices() {
         tech_stack: formData.tech_stack.split(',').map(s => s.trim()).filter(Boolean),
         availability: formData.availability,
         price: formData.price,
-        timeline: formData.timeline,
-        features: formData.features.split('\n').map(s => s.trim()).filter(Boolean),
         icon: formData.icon
       };
 
@@ -428,14 +420,6 @@ export default function AdminServices() {
             rows={5}
           />
 
-          <GlassTextarea
-            label="Features (one per line)"
-            value={formData.features}
-            onChange={(e) => setFormData(prev => ({ ...prev, features: e.target.value }))}
-            placeholder="Feature 1\nFeature 2\nFeature 3"
-            rows={4}
-          />
-
           <GlassInput
             label="Tech Stack (comma separated)"
             value={formData.tech_stack}
@@ -449,12 +433,6 @@ export default function AdminServices() {
               value={formData.price}
               onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
               placeholder="e.g., From $2,500"
-            />
-            <GlassInput
-              label="Timeline"
-              value={formData.timeline}
-              onChange={(e) => setFormData(prev => ({ ...prev, timeline: e.target.value }))}
-              placeholder="e.g., 4-8 weeks"
             />
             <GlassInput
               label="Icon (Lucide name)"

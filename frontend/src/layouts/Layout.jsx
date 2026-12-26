@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Github, Linkedin, Mail, Cpu, ArrowUpRight } from 'lucide-react';
@@ -10,11 +10,15 @@ const links = [
   ['Services', 'services'],
   ['Contact', 'contact']
 ];
+const sectionAnchors = links.map(([, target]) => target);
 
 export default function Layout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const scrollRequestRef = useRef(0);
+  const scrollObserverRef = useRef(null);
+  const scrollObserverTimeoutRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -56,11 +60,46 @@ export default function Layout() {
   }, []);
 
   const scrollToSection = (id) => {
-    const el = document.querySelector(`[data-section-anchor="${id}"]`) || document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false);
+    const anchor = document.querySelector(`[data-section-anchor="${id}"]`) || document.getElementById(id);
+    if (!anchor) return;
+
+    const requestId = ++scrollRequestRef.current;
+    const targetIndex = sectionAnchors.indexOf(id);
+    if (scrollObserverRef.current) scrollObserverRef.current.disconnect();
+    window.clearTimeout(scrollObserverTimeoutRef.current);
+    setIsMenuOpen(false);
+
+    const scroll = () => {
+      if (requestId !== scrollRequestRef.current || !anchor.isConnected) return;
+      (document.getElementById(id) || anchor).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    requestAnimationFrame(scroll);
+
+    if (targetIndex < 0) return;
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.setTimeout(scroll, 700);
+      return;
     }
+
+    let alignFrame = null;
+    const observer = new ResizeObserver(() => {
+      if (requestId !== scrollRequestRef.current || alignFrame !== null) return;
+      alignFrame = requestAnimationFrame(() => {
+        alignFrame = null;
+        scroll();
+      });
+    });
+    sectionAnchors.slice(0, targetIndex + 1).forEach((sectionId) => {
+      const sectionAnchor = document.querySelector(`[data-section-anchor="${sectionId}"]`);
+      if (sectionAnchor) observer.observe(sectionAnchor);
+    });
+    scrollObserverRef.current = observer;
+    scrollObserverTimeoutRef.current = window.setTimeout(() => {
+      observer.disconnect();
+      if (scrollObserverRef.current === observer) scrollObserverRef.current = null;
+    }, 10000);
   };
 
   return (
