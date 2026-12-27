@@ -270,7 +270,7 @@ body {
 
   /* Scroll Animations */
   .animate-on-scroll {
-    opacity: 0;
+    opacity: 0.9;
     transform: translateY(30px);
     transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
   }
@@ -376,8 +376,8 @@ body {
 }
 
 @keyframes glow-pulse {
-  0%, 100% { opacity: 0.3; filter: blur(40px); }
-  50% { opacity: 0.6; filter: blur(60px); }
+  0%, 100% { opacity: 0.3; transform: scale(.98); }
+  50% { opacity: 0.58; transform: scale(1.025); }
 }
 
 @keyframes shimmer {
@@ -469,12 +469,12 @@ body {
   border-radius: 17px;
   background: linear-gradient(135deg, rgba(0, 229, 255, 0.4), rgba(16, 185, 129, 0.3));
   z-index: -1;
-  opacity: 0;
+  opacity: 0.3;
   transition: opacity 0.3s ease;
 }
 
 .gradient-border:hover::before {
-  opacity: 1;
+  opacity: 5;
 }
 
 /* Scan line effect for tech aesthetic */
@@ -1410,5 +1410,158 @@ footer { background: rgba(10,11,13,.42); }
   .portfolio-section button svg,
   .portfolio-nav button svg {
     transition: none;
+  }
+}
+
+/* Keep the portfolio's glass surfaces crisp while limiting motion to composited layers. */
+.glass,
+.glass-strong,
+.glass-card {
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 255, 255, .06);
+}
+
+.flip-card-inner {
+  transform-style: preserve-3d;
+  transition: transform 680ms cubic-bezier(.2, .75, .25, 1);
+}
+
+.flip-card-front,
+.flip-card-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.project-card-image img {
+  transition: transform 600ms cubic-bezier(.2, .75, .25, 1);
+}
+
+.login-submit-button {
+  min-height: 3.5rem;
+  border: 1px solid rgba(244, 189, 77, .38);
+  background: linear-gradient(115deg, #ef4338, #ff5e4f 55%, #f4bd4d);
+  color: #160907;
+  box-shadow: 0 12px 32px rgba(239, 67, 56, .2);
+  transition: background .24s ease, border-color .24s ease, box-shadow .24s ease, color .24s ease;
+}
+
+.login-submit-button.is-success {
+  border-color: rgba(132, 199, 165, .55);
+  background: linear-gradient(110deg, #4fc49e, #a5dfad);
+  color: #09140f;
+  box-shadow: 0 12px 32px rgba(79, 196, 158, .22);
+}
+
+.login-button-icon {
+  transition: transform .28s cubic-bezier(.2, .75, .25, 1);
+}
+
+.login-success-note {
+  margin: -.5rem 0 0;
+  color: #a5dfad;
+  font-size: .82rem;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-section .project-card-wrapper:hover .project-card-image img {
+    transform: scale(1.035);
+  }
+
+  .portfolio-section .project-card-action:hover svg,
+  .portfolio-section a:hover > svg,
+  .portfolio-nav .nav-cta:hover svg {
+    transform: translateX(3px);
+  }
+
+  .portfolio-section .badge:hover svg,
+  .hero-reimagined-social a:hover svg,
+  .login-submit-button:not(:disabled):hover .login-button-icon:not(.animate-spin) {
+    transform: translateY(-1px) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card-inner,
+  .project-card-image img,
+  .login-submit-button,
+  .login-button-icon {
+    transition: none;
+  }
+}
+
+/* Keep the existing photography, but let each image read clearly through its overlay. */
+.section-backdrop-image,
+.hero-reimagined .backdrop-hero .section-backdrop-image {
+  opacity: .6;
+}
+
+.backdrop-hero .section-backdrop-image,
+.backdrop-about .section-backdrop-image,
+.backdrop-skills .section-backdrop-image,
+.backdrop-projects .section-backdrop-image,
+.backdrop-services .section-backdrop-image,
+.backdrop-contact .section-backdrop-image {
+  opacity: .6;
+}
+
+.section-backdrop-shade {
+  background:
+    linear-gradient(90deg, rgba(8, 9, 11, .52), rgba(8, 9, 11, .3) 52%, rgba(8, 9, 11, .42)),
+    linear-gradient(0deg, #08090b 0%, rgba(8, 9, 11, .14) 32%, rgba(8, 9, 11, .12) 76%, #08090b 100%);
+}
+
+.hero-reimagined-shade {
+  background:
+    linear-gradient(90deg, #08090b 0%, rgba(8, 9, 11, .9) 22%, rgba(8, 9, 11, .58) 49%, rgba(8, 9, 11, .16) 100%),
+    linear-gradient(0deg, #08090b 0%, transparent 34%, rgba(8, 9, 11, .08) 78%, #08090b 100%);
+}
+
+.hero-blueprint-grid {
+  opacity: .12;
+}
+
+.backdrop-about .section-backdrop-shade {
+  background: linear-gradient(90deg, rgba(8, 9, 11, .62), rgba(8, 9, 11, .32));
+}
+
+.backdrop-skills .section-backdrop-shade {
+  background: linear-gradient(90deg, rgba(8, 9, 11, .64), rgba(8, 9, 11, .35) 60%, rgba(8, 9, 11, .52));
+}
+
+.backdrop-projects .section-backdrop-shade {
+  background: linear-gradient(90deg, rgba(8, 9, 11, .66), rgba(8, 9, 11, .34) 56%, rgba(8, 9, 11, .5));
+}
+
+.backdrop-services .section-backdrop-shade {
+  background: linear-gradient(90deg, rgba(8, 9, 11, .64), rgba(8, 9, 11, .34) 56%, rgba(8, 9, 11, .48));
+}
+
+.backdrop-contact .section-backdrop-shade {
+  background: linear-gradient(90deg, rgba(8, 9, 11, .7), rgba(8, 9, 11, .34) 56%, rgba(8, 9, 11, .46));
+}
+
+@media (max-width: 767px) {
+  .glass,
+  .glass-strong,
+  .glass-card {
+    backdrop-filter: blur(10px) saturate(125%);
+    -webkit-backdrop-filter: blur(10px) saturate(125%);
+  }
+
+  .section-backdrop-image,
+  .backdrop-hero .section-backdrop-image {
+    opacity: .6;
+  }
+
+  .section-backdrop-shade {
+    background: linear-gradient(180deg, rgba(8, 9, 11, .16), rgba(8, 9, 11, .28) 42%, rgba(8, 9, 11, .62) 78%, #08090b 100%);
+  }
+
+  .hero-reimagined-shade {
+    background:
+      linear-gradient(180deg, rgba(8, 9, 11, .08), rgba(8, 9, 11, .18) 30%, rgba(8, 9, 11, .66) 78%, #08090b 100%),
+      linear-gradient(90deg, rgba(8, 9, 11, .56), rgba(8, 9, 11, .14));
   }
 }

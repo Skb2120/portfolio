@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Github, ExternalLink, Cpu, ChevronLeft, ChevronRight, Star, Tag, Clock, Link2 } from 'lucide-react';
 
-export function ProjectCard3D({ project, index = 0 }) {
+export function ProjectCard3D({ project }) {
   const [isFlipped, setIsFlipped] = useState(false);
+  const reduceMotion = useReducedMotion();
   const techStack = Array.isArray(project.tech_stack) ? project.tech_stack : [];
   const toggleCard = (event) => {
     if (event.target.closest('a, button')) return;
@@ -17,13 +18,10 @@ export function ProjectCard3D({ project, index = 0 }) {
       aria-label={project.title + ' project card'}
       onClick={toggleCard}
       onKeyDown={(event) => { if (event.key === 'Escape') setIsFlipped(false); }}
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -5 }}
+      whileHover={reduceMotion ? undefined : { y: -4 }}
       style={{ perspective: '1000px', minHeight: '500px' }}
     >
-      <div className="flip-card-inner relative w-full h-full" style={{ transformStyle: 'preserve-3d', transition: 'transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1)', transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
+      <div className="flip-card-inner relative w-full h-full" style={{ transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
         <section className="flip-card-front absolute inset-0 glass-card flex flex-col overflow-hidden" aria-hidden={isFlipped}>
           <div className="project-card-image relative shrink-0 overflow-hidden bg-bg-elevated">
             {project.image_url ? (

@@ -1,7 +1,5 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import gsap from 'gsap';
 import { Cpu, Filter } from 'lucide-react';
 import { GlassCard } from '../ui/GlassCard';
 import { publicApi } from '../../services/api';
@@ -45,8 +43,6 @@ const demoProjects = [
 ];
 
 export function ProjectsSection() {
-  const projectsRef = useRef(null);
-  const isInView = useInView(projectsRef, { once: true, margin: '-100px' });
   const [projects, setProjects] = useState(demoProjects);
   const [showingDemoProjects, setShowingDemoProjects] = useState(true);
   const [filter, setFilter] = useState('all');
@@ -64,17 +60,11 @@ export function ProjectsSection() {
       .catch(() => setShowingDemoProjects(true));
   }, []);
 
-  React.useEffect(() => {
-    if (isInView) {
-      gsap.fromTo('.project-card-wrapper', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: 'power3.out' });
-    }
-  }, [isInView]);
-
   const domains = ['all', ...new Set(projects.map(p => p.domain).filter(Boolean))];
   const filteredProjects = filter === 'all' ? projects : projects.filter(p => p.domain === filter);
 
   return (
-    <section id="projects" data-reveal="zoom" className="portfolio-section section-projects py-24 lg:py-32 relative" ref={projectsRef}>
+    <section id="projects" data-reveal="zoom" className="portfolio-section section-projects py-24 lg:py-32 relative">
       <SectionBackdrop src="/backgrounds/HDdesign-1600.jpg" srcSet="/backgrounds/HDdesign-800.jpg 800w, /backgrounds/HDdesign-1600.jpg 1600w" className="backdrop-projects" />
       {/* Background Glow */}
       <div className="absolute inset-0 -z-10 pointer-events-none">
@@ -182,12 +172,11 @@ export function ProjectsSection() {
                 <motion.div
                   key={project.id || i}
                   className="project-card-wrapper"
-                  custom={i}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: i * 0.06 }}
+                  transition={{ duration: 0.45, delay: i * 0.045, ease: [0.2, 0.75, 0.25, 1] }}
                 >
-                  <ProjectCard3D project={project} index={i} />
+                  <ProjectCard3D project={project} />
                 </motion.div>
               ))
             )}

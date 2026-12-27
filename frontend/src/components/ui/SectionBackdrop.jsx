@@ -10,7 +10,7 @@ export default function SectionBackdrop({ src, srcSet, priority = false, classNa
         sizes={srcSet ? '100vw' : undefined}
         alt=""
         loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
+        fetchpriority={priority ? 'high' : 'auto'}
         decoding="async"
       />
       <div className="section-backdrop-shade" />

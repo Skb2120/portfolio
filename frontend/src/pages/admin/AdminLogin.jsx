@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { GlassCard, GlassInput, GlassButton } from '../../components/ui/GlassCard';
 import { useToast } from '../../context/ToastContext';
-import { Mail, Lock, LogIn, Loader2, Cpu, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, LogIn, Loader2, Cpu, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { API_URL } from '../../services/api';
 
 function getAuthErrorMessage(code) {
@@ -34,14 +34,20 @@ export default function AdminLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [loginSuccess, setLoginSuccess] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const navigationTimer = useRef(null);
 
   const from = location.state?.from?.pathname || '/admin/dashboard';
+
+  useEffect(() => () => window.clearTimeout(navigationTimer.current), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoginSuccess(false);
+    window.clearTimeout(navigationTimer.current);
     setLoading(true);
 
     try {
@@ -94,8 +100,9 @@ export default function AdminLogin() {
         refreshToken: session.refreshToken,
         expiresIn: session.expiresIn
       }, userData);
+      setLoginSuccess(true);
       showSuccess('Welcome back, SKB-Admin!');
-      navigate(from, { replace: true });
+      navigationTimer.current = window.setTimeout(() => navigate(from, { replace: true }), 480);
     } catch (err) {
       const message = err.name === 'TimeoutError'
         ? 'Sign-in timed out. Check your network and try again.'
@@ -103,6 +110,7 @@ export default function AdminLogin() {
           ? 'Could not connect to Firebase or the backend. Check the network and backend status.'
           : err.message || 'Sign-in failed.';
       setError(message);
+      setLoginSuccess(false);
       showError(message);
     } finally {
       setLoading(false);
@@ -195,20 +203,43 @@ export default function AdminLogin() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
             >
-              <GlassButton type="submit" variant="primary" className="w-full" size="lg" loading={loading} whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
-                {loading ? (
-                  <>
-                    <Loader2 className="animate-spin -ml-1 mr-2 h-5 w-5" aria-hidden="true" />
-                    Signing in...
-                  </>
-                ) : (
-                  <>
-                    <LogIn className="mr-2 w-5 h-5" aria-hidden="true" />
-                    Sign In
-                  </>
-                )}
+              <GlassButton
+                type="submit"
+                variant="primary"
+                className={`login-submit-button inline-flex w-full items-center justify-center gap-2 ${loginSuccess ? 'is-success' : ''}`}
+                size="lg"
+                disabled={loading || loginSuccess}
+                aria-busy={loading}
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.99 }}
+              >
+                <motion.span
+                  key={loginSuccess ? 'success' : loading ? 'loading' : 'idle'}
+                  className="inline-flex items-center"
+                  initial={{ opacity: 0, scale: 0.7, rotate: -16 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                >
+                  {loading
+                    ? <Loader2 className="login-button-icon h-5 w-5 animate-spin" aria-hidden="true" />
+                    : loginSuccess
+                      ? <CheckCircle2 className="login-button-icon h-5 w-5" aria-hidden="true" />
+                      : <LogIn className="login-button-icon h-5 w-5" aria-hidden="true" />}
+                </motion.span>
+                <span>{loading ? 'Signing in...' : loginSuccess ? 'Signed in' : 'Sign In'}</span>
               </GlassButton>
             </motion.div>
+            {loginSuccess && (
+              <motion.p
+                className="login-success-note"
+                role="status"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                Secure session ready. Opening your dashboard...
+              </motion.p>
+            )}
           </form>
 
           <motion.div
